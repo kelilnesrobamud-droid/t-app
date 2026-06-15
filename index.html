@@ -1,1 +1,191 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የስማዊ ድምፅ መደወያ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button.save-btn { background-color: #28a745; color: white; border: none; cursor: pointer; }
+        button.save-btn:hover { background-color: #218838; }
+        button.voice-btn { background-color: #007bff; color: white; border: none; cursor: pointer; font-size: 18px; font-weight: bold;}
+        button.voice-btn:hover { background-color: #0056b3; }
+        #status { margin: 15px 0; font-weight: bold; color: #d97706; font-size: 16px; }
+        .contact-list { text-align: left; margin-top: 20px; background: #eee; padding: 10px; border-radius: 5px; max-height: 150px; overflow-y: auto;}
+        .contact-item { padding: 5px 0; border-bottom: 1px solid #ddd; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>የስማዊ ድምፅ መደወያ</h2>
+    
+    <fieldset style="border: 1px solid #cbd5e1; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <legend>አዲስ ስም መመዝገቢያ</legend>
+        <input type="text" id="contact-name" placeholder="ለምሳሌ፡ አበበ (በአማርኛ)">
+        <input type="tel" id="contact-phone" placeholder="ስልክ ቁጥር">
+        <button class="save-btn" onclick="saveContact()">ሴቭ አድርግ</button>
+    </fieldset>
+
+    <div id="contacts-display" class="contact-list">
+        <b>የተቀመጡ ስሞች ማውጫ፦</b>
+        <div id="list-content">ምንም ስም አልተመዘገበም።</div>
+    </div>
+
+    <hr style="margin: 25px 0; border: 0; border-top: 1px solid #ccc;">
+    <p>የመደወያ ቁልፉን ተጭነው ለምሳሌ <b>"አበበ ጋ ደውል"</b> ወይም <b>"ደውል ለአበበ"</b> ይበሉ።</p>
+    <button class="voice-btn" id="start-voice">ድምፅ ለመቅረጽ ይጫኑ</button>
+    
+    <div id="status">ሁኔታ፦ ዝግጁ</div>
+</div>
+
+<script>
+    // ዌብሳይቱ ሲከፈት የተቀመጡ ፊደላትን ከማህደሩ ማውጣት
+    let contacts = JSON.parse(localStorage.getItem('myContacts')) || {};
+
+    // የተቀመጡትን ስሞች ማሳያ ፈንክሽን
+    function displayContacts() {
+        const listContent = document.getElementById('list-content');
+        if (Object.keys(contacts).length === 0) {
+            listContent.innerHTML = "ምንም ስም አልተመዘገበም።";
+            return;
+        }
+        listContent.innerHTML = "";
+        for (let name in contacts) {
+            listContent.innerHTML += `<div class="contact-item">👤 <b>${name}</b>: ${contacts[name]}</div>`;
+        }
+    }
+    displayContacts(); // መጀመሪያውኑ እንዲያሳይ
+
+    // ስም እና ቁጥር ሴቭ ማድረጊያ ፈንክሽን
+    function saveContact() {
+        const nameInput = document.getElementById('contact-name').value.trim().toLowerCase();
+        const phoneInput = document.getElementById('contact-phone').value.trim();
+
+        if (nameInput === "" || phoneInput === "") {
+            alert("እባክዎ ስም እና ስልክ ቁጥር በትክክል ያስገቡ!");
+            return;
+        }
+
+        contacts[nameInput] = phoneInput;
+        localStorage.setItem('myContacts', JSON.stringify(contacts)); // በቋሚነት እንዲቀመጥ
+        alert(`"${nameInput}" በስኬት ሴቭ ሆኗል!`);
+        
+        document.getElementById('contact-name').value = "";
+        document.getElementById('contact-phone').value = "";
+        displayContacts();
+    }
+
+    // የአማርኛ ተመሳሳይ ድምፅ ያላቸውን ፊደላት ማስተካከያ ፈንክሽን
+    function cleanAmharic(text) {
+        return text
+            .replace(/[ኃሃኅኀኃሐሓ]/g, 'ሀ')
+            .replace(/[ዓ]/g, 'አ')
+            .replace(/[ፅ]/g, 'ጽ')
+            .replace(/[ኸ]/g, 'ከ')
+            .replace(/[ዉ]/g, 'ው')
+            .replace(/[ጋሬላሊሉለለኝልኝ]/g, '') // ተጨማሪ የአማርኛ ሰዋስው ማያያዣዎችን ማጽዳት
+            .trim();
+    }
+
+    // የድምፅ ትዕዛዝ መቀበያ
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("ይቅርታ፣ የእርስዎ ብሮውዘር የድምፅ አገልግሎትን አይደግፍም። እባክዎ Google Chrome ይጠቀሙ።");
+    } else {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'am-ET'; // ለአማርኛ ቋንቋ
+        recognition.interimResults = false;
+
+        const voiceBtn = document.getElementById('start-voice');
+        const statusDiv = document.getElementById('status');
+
+        voiceBtn.addEventListener('click', () => {
+            try {
+                recognition.start();
+                statusDiv.innerText = "ሁኔታ፦ እያደመጥኩ ነው... ይናገሩ...";
+                statusDiv.style.color = "red";
+            } catch (e) {
+                statusDiv.innerText = "ሁኔታ፦ ማይክሮፎኑ አስቀድሞ እየሰራ ነው ወይም አልተፈቀደም።";
+            }
+        });
+
+        recognition.onresult = (event) => {
+            const spokenText = event.results[0][0].transcript.trim().toLowerCase();
+            statusDiv.innerText = "የተናገሩት፦ '" + spokenText + "'";
+            statusDiv.style.color = "#333";
+
+            let cleanedSpoken = cleanAmharic(spokenText);
+            let foundName = null;
+
+            // ማህደሩ ውስጥ ያሉትን ስሞች አንድ በአንድ መፈተሽ
+            for (let savedName in contacts) {
+                let cleanedSavedName = cleanAmharic(savedName);
+                
+                // የተናገርከው ቃል ውስጥ የሴቭ የተደረገው ስም ከተገኘ ወይም በተቃራኒው
+                if (cleanedSpoken.includes(cleanedSavedName) || cleanedSavedName.includes(cleanedSpoken)) {
+                    foundName = savedName;
+                    break;
+                }
+            }
+
+            if (foundName) {
+                const phoneNumber = contacts[foundName];
+                statusDiv.innerText = `ለ"${foundName}" (${phoneNumber}) እየተደወለ ነው...`;
+                statusDiv.style.color = "green";
+                
+                // በቀጥታ ወደ ስልክ መደወያ መውሰድ
+                setTimeout(() => {
+                    window.location.href = `tel:${phoneNumber}`;
+                }, 1200);
+            } else {
+                statusDiv.innerText = `ሁኔታ፦ "${spokenText}" የሚል ስም በማህደሩ ውስጥ አላገኘሁትም።`;
+                statusDiv.style.color = "orange";
+            }
+        };
+
+        recognition.onerror = (event) => {
+            if (event.error === 'not-allowed') {
+                statusDiv.innerText = "ስህተት፦ ማይክሮፎን የመጠቀም ፍቃድ አልተሰጠም። እባክዎ ፍቃድ ይስጡ።";
+            } else {
+                statusDiv.innerText = "ስህተት ተፈጥሯል፦ " + event.error;
+            }
+            statusDiv.style.color = "red";
+        };
+        
+        recognition.onend = () => {
+            if(statusDiv.innerText.includes("እያደመጥኩ ነው")) {
+                statusDiv.innerText = "ሁኔታ፦ ዝግጁ";
+                statusDiv.style.color = "#333";
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
 
