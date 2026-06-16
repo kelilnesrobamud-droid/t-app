@@ -1,1 +1,357 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የእናት ጠይባ አጋዥ</title>
+    <style>
+        /* ማስታወቂያ (Splash Screen) ዲዛይን */
+        #ad-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #007bff;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: opacity 0.5s ease-out;
+        }
+        #ad-overlay h1 { font-size: 28px; margin-bottom: 15px; font-weight: bold; }
+        #ad-overlay p { font-size: 20px; margin-bottom: 25px; line-height: 1.6; }
+        .countdown { font-size: 14px; background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; }
+
+        /* ዋናው ገጽ ዲዛይን */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 { color: #007bff; margin-top: 0; margin-bottom: 25px; }
+        
+        /* ዋና ዋና በተኖች */
+        .action-btn {
+            background-color: #64748b;
+            color: white;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .action-btn:hover { background-color: #475569; }
+
+        /* መመዝገቢያ ክፍል */
+        #registration-section {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .input-group { margin-bottom: 15px; }
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            box-sizing: border-box;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: #007bff; }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+        }
+        button.save-btn { background-color: #28a745; color: white; }
+        button.save-btn:hover { background-color: #218838; }
+        
+        button.voice-btn { background-color: #007bff; color: white; font-size: 18px; margin-top: 20px; }
+        button.voice-btn:hover { background-color: #0056b3; }
+        
+        #status { margin: 15px 0; font-weight: bold; color: #d97706; font-size: 16px; }
+        
+        /* የተቀመጡ ስሞች ዝርዝር ማህደር */
+        #contacts-section {
+            display: none;
+            margin-bottom: 15px;
+        }
+        .contact-list {
+            text-align: left;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        /* ተከታትለው የሚመጡ ተራ የጽሑፍ መስመሮች */
+        .contact-text-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 16px;
+            color: #334155;
+        }
+        .contact-text-row:last-child { border-bottom: none; }
+        .contact-info { font-weight: bold; }
+        .contact-phone { color: #2563eb; margin-left: 10px; font-weight: 500; }
+        
+        /* ለማጥፊያ የምትጠቅም አነስተኛ በተን */
+        .delete-txt-btn {
+            background: none;
+            color: #ef4444;
+            width: auto;
+            padding: 5px 10px;
+            font-size: 16px;
+        }
+        .delete-txt-btn:hover { color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div id="ad-overlay">
+    <h1>ከሊል ነስሮ</h1>
+    <p>የአፕልኬሽን ዌብሳይት እና የሎጎ ስራ<br>ለማሰራት በ <b>0927713359</b> ይደውሉ</p>
+    <div class="countdown" id="timer">ማስታወቂያው በ 5 ሰከንድ ውስጥ ያልፋል...</div>
+</div>
+
+<div class="container">
+    <h2>የእናት ጠይባ አጋዥ</h2>
+    
+    <button class="action-btn" onclick="toggleRegistration()">➕ አዲስ ስም መመዝገቢያ</button>
+
+    <div id="registration-section">
+        <div class="input-group">
+            <input type="text" id="contact-name" placeholder="የሰው ስም ያስገቡ (ለምሳሌ፡ ከሊል)">
+        </div>
+        <div class="input-group">
+            <input type="tel" id="contact-phone" placeholder="ስልክ ቁጥር ያስገቡ">
+        </div>
+        <button class="save-btn" onclick="saveContact()">ሴቭ አድርግ</button>
+    </div>
+
+    <button class="action-btn" id="toggle-contacts-btn" onclick="toggleContactsSection()">📁 የተቀመጡ ስሞች ማውጫ</button>
+
+    <div id="contacts-section">
+        <div class="contact-list" id="list-content">
+            </div>
+    </div>
+
+    <hr style="margin: 25px 0; border: 0; border-top: 1px solid #e2e8f0;">
+    <p style="font-size: 14px; color: #64748b;">የመደወያ ቁልፉን ተጭነው ለምሳሌ <b>"ከሊል ጋ ደውል"</b> ይበሉ።</p>
+    <button class="voice-btn" id="start-voice">ድምፅ ለመቅረጽ ይጫኑ</button>
+    
+    <div id="status">ሁኔታ፦ ዝግጁ</div>
+</div>
+
+<script>
+    // 1. ማስታወቂያ
+    let timeLeft = 5;
+    const timerDiv = document.getElementById('timer');
+    const adOverlay = document.getElementById('ad-overlay');
+
+    const countdownInterval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+            timerDiv.innerText = `ማስታወቂያው በ ${timeLeft} ሰከንድ ውስጥ ያልፋል...`;
+        } else {
+            clearInterval(countdownInterval);
+            adOverlay.style.opacity = '0';
+            setTimeout(() => { adOverlay.style.display = 'none'; }, 500);
+        }
+    }, 1000);
+
+    // 2. የመመዝገቢያ ሳጥኖችን መደበቂያ እና ማሳያ
+    function toggleRegistration() {
+        const regSection = document.getElementById('registration-section');
+        const actionBtn = document.querySelectorAll('.action-btn')[0];
+        
+        document.getElementById('contacts-section').style.display = 'none';
+        document.getElementById('toggle-contacts-btn').innerText = '📁 የተቀመጡ ስሞች ማውጫ';
+
+        if (regSection.style.display === 'none' || regSection.style.display === '') {
+            regSection.style.display = 'block';
+            actionBtn.innerText = '✖️ መመዝገቢያውን ዝጋ';
+        } else {
+            regSection.style.display = 'none';
+            actionBtn.innerText = '➕ አዲስ ስም መመዝገቢያ';
+        }
+    }
+
+    // 3. የተቀመጡ ስሞችን ዝርዝር መደበቂያ እና ማሳያ
+    function toggleContactsSection() {
+        const contactsSection = document.getElementById('contacts-section');
+        const toggleBtn = document.getElementById('toggle-contacts-btn');
+        
+        document.getElementById('registration-section').style.display = 'none';
+        document.querySelectorAll('.action-btn')[0].innerText = '➕ አዲስ ስም መመዝገቢያ';
+
+        if (contactsSection.style.display === 'none' || contactsSection.style.display === '') {
+            contactsSection.style.display = 'block';
+            toggleBtn.innerText = '✖️ ማውጫውን ዝጋ';
+            displayContacts(); 
+        } else {
+            contactsSection.style.display = 'none';
+            toggleBtn.innerText = '📁 የተቀመጡ ስሞች ማውጫ';
+        }
+    }
+
+    // 4. የማህደር ስራ
+    let contacts = JSON.parse(localStorage.getItem('myContacts')) || {};
+
+    // ስም እና ስልክ ቁጥርን ያለምንም በተን በጽሑፍ ብቻ ተከታትሎ ማሳያ
+    function displayContacts() {
+        const listContent = document.getElementById('list-content');
+        if (Object.keys(contacts).length === 0) {
+            listContent.innerHTML = "<p style='color:#94a3b8; font-size:14px; text-align:center; padding:10px;'>ምንም ስም አልተመዘገበም።</p>";
+            return;
+        }
+        listContent.innerHTML = "";
+        for (let name in contacts) {
+            // እዚህ ጋር ያሉት መረጃዎች በተን ሳይሆኑ ተራ ጽሑፎች ናቸው
+            listContent.innerHTML += `
+                <div class="contact-text-row">
+                    <div>
+                        <span class="contact-info">👤 ${name}</span>
+                        <span class="contact-phone">${contacts[name]}</span>
+                    </div>
+                    <button class="delete-txt-btn" onclick="deleteContact('${name}')">🗑️ አጥፋ</button>
+                </div>
+            `;
+        }
+    }
+
+    function deleteContact(name) {
+        if (confirm(`"${name}" ከማህደሩ ይጥፋ?`)) {
+            delete contacts[name];
+            localStorage.setItem('myContacts', JSON.stringify(contacts));
+            displayContacts();
+        }
+    }
+
+    function saveContact() {
+        const nameInput = document.getElementById('contact-name').value.trim().toLowerCase();
+        const phoneInput = document.getElementById('contact-phone').value.trim();
+
+        if (nameInput === "" || phoneInput === "") {
+            alert("እባክዎ ስም እና ስልክ ቁጥር በትክክል ያስገቡ!");
+            return;
+        }
+
+        contacts[nameInput] = phoneInput;
+        localStorage.setItem('myContacts', JSON.stringify(contacts));
+        
+        document.getElementById('contact-name').value = "";
+        document.getElementById('contact-phone').value = "";
+        
+        toggleRegistration(); 
+        toggleContactsSection();
+    }
+
+    // 5. የድምፅ ስራ
+    function cleanAmharic(text) {
+        return text
+            .replace(/[ኃሃኅኀኃሐሓ]/g, 'ሀ')
+            .replace(/[ዓ]/g, 'አ')
+            .replace(/[ፅ]/g, 'ጽ')
+            .replace(/[ኸ]/g, 'ከ')
+            .replace(/[ዉ]/g, 'ው')
+            .replace(/[ጋሬላሊሉለለኝልኝ]/g, '')
+            .trim();
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("ይቅርታ፣ የእርስዎ ብሮውዘር የድምፅ አገልግሎትን አይደግፍም። እባክዎ Google Chrome ይጠቀሙ።");
+    } else {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'am-ET';
+        recognition.interimResults = false;
+
+        const voiceBtn = document.getElementById('start-voice');
+        const statusDiv = document.getElementById('status');
+
+        voiceBtn.addEventListener('click', () => {
+            try {
+                recognition.start();
+                statusDiv.innerText = "ሁኔታ፦ እያደመጥኩ ነው... ይናገሩ...";
+                statusDiv.style.color = "red";
+            } catch (e) {
+                statusDiv.innerText = "ሁኔታ፦ ማይክሮፎኑ አስቀድሞ እየሰራ ነው።";
+            }
+        });
+
+        recognition.onresult = (event) => {
+            const spokenText = event.results[0][0].transcript.trim().toLowerCase();
+            statusDiv.innerText = "የተናገሩት፦ '" + spokenText + "'";
+            statusDiv.style.color = "#333";
+
+            let cleanedSpoken = cleanAmharic(spokenText);
+            let foundName = null;
+
+            for (let savedName in contacts) {
+                let cleanedSavedName = cleanAmharic(savedName);
+                if (cleanedSpoken.includes(cleanedSavedName) || cleanedSavedName.includes(cleanedSpoken)) {
+                    foundName = savedName;
+                    break;
+                }
+            }
+
+            if (foundName) {
+                const phoneNumber = contacts[foundName];
+                statusDiv.innerText = `ለ"${foundName}" እየተደወለ ነው...`;
+                statusDiv.style.color = "green";
+                
+                setTimeout(() => { window.location.href = `tel:${phoneNumber}`; }, 1200);
+            } else {
+                statusDiv.innerText = `ሁኔታ፦ "${spokenText}" የሚል ስም በማህደሩ ውስጥ አላገኘሁትም።`;
+                statusDiv.style.color = "orange";
+            }
+        };
+
+        recognition.onerror = (event) => {
+            statusDiv.innerText = "ስህተት ተፈጥሯል፦ " + event.error;
+            statusDiv.style.color = "red";
+        };
+        
+        recognition.onend = () => {
+            if(statusDiv.innerText.includes("እያደመጥኩ ነው")) {
+                statusDiv.innerText = "ሁኔታ፦ ዝግጁ";
+                statusDiv.style.color = "#333";
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
 
